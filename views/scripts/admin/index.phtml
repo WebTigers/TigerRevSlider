@@ -1,0 +1,139 @@
+<?php
+// SPDX-License-Identifier: BSD-3-Clause
+// Copyright (c) 2026 WebTigers. Tiger™ and WebTigers™ are trademarks of WebTigers.
+/**
+ * TigerRevSlider admin page. The account card and module list load from Revslider_Service_Anywhere over
+ * /api; connect-with-key, disconnect and "get shortcode" post back to it. OAuth "Connect" is a plain link to
+ * /revslider/admin/connect (a browser redirect to SR Anywhere's consent page).
+ */
+$t = fn($k) => $this->t($k);
+$this->i18n([
+    'network'       => 'revslider.admin.network',
+    'copy'          => 'revslider.admin.copy',
+    'copied'        => 'revslider.admin.copied',
+    'edit'          => 'revslider.admin.edit',
+    'preview'       => 'revslider.admin.preview',
+    'empty'         => 'revslider.admin.modules_empty',
+    'draft'         => 'revslider.status.draft',
+    'changed'       => 'revslider.status.changed',
+    'published'     => 'revslider.status.published',
+    'page'          => 'revslider.kind.page',
+    'notPublished'  => 'revslider.admin.not_published',
+    'plan'          => 'revslider.admin.plan',
+    'watermark'     => 'revslider.admin.watermark',
+    'liveModules'   => 'revslider.admin.live_modules',
+    'domains'       => 'revslider.admin.domains',
+    'disconnTitle'  => 'revslider.admin.disconnect_title',
+    'disconnBody'   => 'revslider.admin.disconnect_body',
+    'disconnect'    => 'revslider.admin.disconnect',
+]);
+?>
+<div class="mb-4">
+    <h1 class="h3 mb-1"><?= $this->escape($t('revslider.nav.label')) ?></h1>
+    <p class="text-body-secondary mb-0"><?= $this->escape($t('revslider.admin.intro')) ?></p>
+</div>
+
+<div id="revslider-feedback">
+    <?php if ($this->flash): ?>
+        <div class="alert alert-<?= $this->flash['type'] === 'success' ? 'success' : 'danger' ?>" role="alert"><?= $this->escape($t($this->flash['message'])) ?></div>
+    <?php endif; ?>
+</div>
+<div id="revslider-csrf" hidden><?= $this->csrfForm->getElement('_csrf') ?></div>
+
+<div class="card mb-4" id="revslider-account" aria-busy="true">
+    <div class="card-header fw-semibold"><i class="fa-solid fa-user-astronaut me-2"></i><?= $this->escape($t('revslider.admin.account')) ?></div>
+
+    <div class="card-body" id="revslider-disconnected" hidden>
+        <p><?= $this->escape($t('revslider.admin.signup_intro')) ?></p>
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            <a class="btn btn-primary" href="<?= $this->escape($this->signupUrl) ?>" target="_blank" rel="noopener noreferrer">
+                <i class="fa-solid fa-arrow-up-right-from-square me-2"></i><?= $this->escape($t('revslider.admin.signup')) ?>
+            </a>
+            <a class="btn btn-outline-secondary" href="<?= $this->escape($this->pricingUrl) ?>" target="_blank" rel="noopener noreferrer">
+                <?= $this->escape($t('revslider.admin.pricing')) ?>
+            </a>
+        </div>
+        <p class="text-body-secondary small"><?= $this->escape($t('revslider.admin.owner_note')) ?></p>
+
+        <hr>
+        <h2 class="h6"><?= $this->escape($t('revslider.admin.connect_heading')) ?></h2>
+        <p class="text-body-secondary small"><?= $this->escape($t('revslider.admin.connect_intro')) ?></p>
+
+        <?php if (!$this->canStore): ?>
+            <div class="alert alert-warning" role="alert"><?= $this->escape($t('revslider.error.no_crypto')) ?></div>
+        <?php else: ?>
+            <?php if ($this->oauthOk): ?>
+                <a class="btn btn-success mb-3" href="/revslider/admin/connect">
+                    <i class="fa-solid fa-plug me-2"></i><?= $this->escape($t('revslider.admin.connect')) ?>
+                </a>
+            <?php else: ?>
+                <div class="alert alert-info" role="alert"><?= $this->escape($t('revslider.error.needs_https')) ?></div>
+            <?php endif; ?>
+            <form id="revslider-key-form" novalidate>
+                <label class="form-label" for="revslider-key"><?= $this->escape($t('revslider.admin.key_label')) ?></label>
+                <div class="input-group">
+                    <input type="password" class="form-control" id="revslider-key" name="key" autocomplete="off" spellcheck="false" placeholder="sra_con_…">
+                    <button type="submit" class="btn btn-outline-primary" id="revslider-key-save"><?= $this->escape($t('revslider.admin.key_connect')) ?></button>
+                </div>
+                <div class="invalid-feedback d-block" id="revslider-key-error"></div>
+                <p class="text-body-secondary small mt-1 mb-0"><?= $this->escape($t('revslider.admin.key_help')) ?></p>
+            </form>
+        <?php endif; ?>
+    </div>
+
+    <div class="card-body" id="revslider-connected" hidden>
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div>
+                <div class="fw-semibold" id="revslider-plan"></div>
+                <div class="text-body-secondary small" id="revslider-usage"></div>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-outline-primary" id="revslider-portal" href="<?= $this->escape($this->portalUrl) ?>" target="_blank" rel="noopener noreferrer">
+                    <i class="fa-solid fa-arrow-up-right-from-square me-2"></i><?= $this->escape($t('revslider.admin.open_portal')) ?>
+                </a>
+                <button type="button" class="btn btn-outline-danger" id="revslider-disconnect">
+                    <i class="fa-solid fa-plug-circle-xmark me-2"></i><?= $this->escape($t('revslider.admin.disconnect')) ?>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-4" id="revslider-modules-card" hidden>
+    <div class="card-header fw-semibold"><i class="fa-solid fa-layer-group me-2"></i><?= $this->escape($t('revslider.admin.modules')) ?></div>
+    <div class="card-body">
+        <p class="text-body-secondary small"><?= $this->escape($t('revslider.admin.modules_intro')) ?></p>
+        <div class="row g-3" id="revslider-modules"></div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header fw-semibold"><i class="fa-solid fa-code me-2"></i><?= $this->escape($t('revslider.admin.place')) ?></div>
+    <div class="card-body">
+        <p class="text-body-secondary small"><?= $this->escape($t('revslider.admin.place_intro')) ?></p>
+        <form id="revslider-parse-form" novalidate>
+            <label class="form-label" for="revslider-embed"><?= $this->escape($t('revslider.admin.embed_label')) ?></label>
+            <textarea class="form-control font-monospace" id="revslider-embed" name="embed" rows="2" spellcheck="false"
+                      placeholder="&lt;script src=&quot;https://embed.sliderrevolution.com/i/ek_…/embed.js&quot; async&gt;&lt;/script&gt;"></textarea>
+            <div class="invalid-feedback d-block" id="revslider-embed-error"></div>
+            <button type="submit" class="btn btn-primary mt-2" id="revslider-parse"><?= $this->escape($t('revslider.admin.get_shortcode')) ?></button>
+        </form>
+        <div id="revslider-parsed" class="mt-3" hidden>
+            <label class="form-label small mb-1"><?= $this->escape($t('revslider.admin.shortcode_label')) ?></label>
+            <div class="input-group mb-2">
+                <input type="text" class="form-control font-monospace" id="revslider-out-shortcode" readonly>
+                <button type="button" class="btn btn-outline-secondary revslider-copy" data-target="revslider-out-shortcode"><i class="fa-regular fa-copy"></i></button>
+            </div>
+            <label class="form-label small mb-1"><?= $this->escape($t('revslider.admin.helper_label')) ?></label>
+            <div class="input-group">
+                <input type="text" class="form-control font-monospace" id="revslider-out-helper" readonly>
+                <button type="button" class="btn btn-outline-secondary revslider-copy" data-target="revslider-out-helper"><i class="fa-regular fa-copy"></i></button>
+            </div>
+        </div>
+        <hr>
+        <p class="small mb-1"><?= $this->escape($t('revslider.admin.howto_shortcode')) ?> <code>[revslider key="ek_…"]</code></p>
+        <p class="small mb-0"><?= $this->escape($t('revslider.admin.howto_helper')) ?> <code>&lt;?= $this-&gt;revSlider('ek_…') ?&gt;</code></p>
+    </div>
+</div>
+
+<?php $this->pageScript('/_modules/revslider/js/revslider.admin.js', ['defer' => true]); ?>

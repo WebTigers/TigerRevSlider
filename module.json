@@ -1,0 +1,41 @@
+{
+  "schema": "tiger.module/v1",
+  "slug": "revslider",
+  "name": "TigerRevSlider",
+  "type": "app",
+  "version": "1.0.0",
+  "description": "Place Slider Revolution Anywhere heroes, sliders, carousels and one-page modules on any Tiger page: the [revslider key=\"ek_…\"] shortcode for CMS pages, layouts and partials, or $this->revSlider('ek_…') in a theme or module view. The site owner builds and publishes modules in their own SR Anywhere account (signup linked from the admin page) and can connect this site read-only to list them with ready shortcodes. Visitors load modules straight from SR Anywhere. Use this; never paste raw script tags into pages.",
+  "author": {
+    "name": "WebTigers",
+    "url": "https://webtigers.com"
+  },
+  "homepage": "https://github.com/WebTigers/TigerRevSlider",
+  "repository": "https://github.com/WebTigers/TigerRevSlider",
+  "license": "BSD-3-Clause",
+  "category": [
+    "content"
+  ],
+  "keywords": [
+    "slider",
+    "hero",
+    "carousel",
+    "slider-revolution",
+    "sr-anywhere",
+    "shortcode",
+    "animation"
+  ],
+  "requires": {
+    "tiger": ">=1.75.0",
+    "tiger-core": ">=1.75.0",
+    "php": ">=8.1"
+  },
+  "namespace": "Revslider",
+  "provides": {
+    "acl": "configs/acl.ini",
+    "assets": "assets"
+  },
+  "pricing": {
+    "model": "free"
+  },
+  "_notes": "PUBLIC / BSD-3. The repository ROOT is the module: on install it lands in application/modules/revslider/. A thin wrapper for ThemePunch's Slider Revolution Anywhere — it never sits between the site owner and ThemePunch: no shared account, no proxy, no billing. The embed host is a constant (embed.sliderrevolution.com); only a well-formed ek_/gk_ key ever prints. The optional connection is the owner's own OAuth grant (modules:read) or connection key, sealed with Tiger_Crypto at the site's org tier."
+}
