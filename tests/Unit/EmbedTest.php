@@ -88,4 +88,26 @@ final class EmbedTest extends TestCase
         $this->assertStringContainsString('/i/ek_m4q8kz2vx/embed.js', $helper->revSlider('ek_m4q8kz2vx'));
         $this->assertSame('', $helper->revSlider('https://evil.example/i/ek_m4q8kz2vx/embed.js'));
     }
+    /** The builder rule accepts exactly SR Anywhere's own lines and yields the key the shortcode takes. */
+    #[DataProvider('ruleCases')]
+    public function testTheBuilderRuleCapturesTheKey(string $src, ?string $key): void
+    {
+        $ok = preg_match('~' . Embed::SRC_RULE . '~i', $src, $m) === 1;
+        if ($key === null) { $this->assertFalse($ok, $src); return; }
+        $this->assertTrue($ok, $src);
+        $this->assertSame($key, ($m[1] ?? '') . ($m[2] ?? ''));
+        $this->assertSame($key, Embed::keyFrom($src), 'the shortcode accepts what the rule captured');
+    }
+
+    public static function ruleCases(): array
+    {
+        return [
+            'module'          => ['https://embed.sliderrevolution.com/i/ek_abc123def/embed.js', 'ek_abc123def'],
+            'page'            => ['https://embed.sliderrevolution.com/g/gk_nxsiv46krwhv2hkblnm6/embed.js', 'gk_nxsiv46krwhv2hkblnm6'],
+            'wrong route'     => ['https://embed.sliderrevolution.com/i/gk_abc123def/embed.js', null],
+            'other host'      => ['https://embed.sliderrevolution.com.evil.example/i/ek_abc123def/embed.js', null],
+            'http'            => ['http://embed.sliderrevolution.com/i/ek_abc123def/embed.js', null],
+            'trailing junk'   => ['https://embed.sliderrevolution.com/i/ek_abc123def/embed.js?x=1', null],
+        ];
+    }
 }

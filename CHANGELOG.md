@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.1.0] — 2026-12-18
+
+- Paste SR Anywhere's embed line into the page builder and it becomes `[revslider key="…"]` instead of being
+  stripped with the builder's other scripts (needs Tiger 1.86+; on older cores nothing changes).
+
 ## [1.0.0] — 2026-12-17
 
 First release (TIGER-582).

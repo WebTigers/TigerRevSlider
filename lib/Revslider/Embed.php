@@ -22,6 +22,15 @@ class Revslider_Embed
     /** Where every module is delivered from (fixed — never configurable). */
     const DELIVERY = 'https://embed.sliderrevolution.com';
 
+    /**
+     * The embed line's src as a builder rule (Tiger_Cms_Renderer::registerEmbed): module under /i/, page
+     * under /g/, the key captured as $1. Anchored to the delivery host; the shortcode re-validates the key.
+     */
+    const SRC_RULE = '^https://embed\\.sliderrevolution\\.com/(?:i/(ek_[a-z0-9]{6,64})|g/(gk_[a-z0-9]{6,64}))/embed\\.js$';
+
+    /** The shortcode an embed line becomes ($1 = a module key, $2 = a page key; one is always empty). */
+    const SHORTCODE_RULE = '[revslider key="$1$2"]';
+
     /** A module key (`ek_`) or a page/group key (`gk_`): SR Anywhere's own published shape. */
     const KEY_PATTERN = '/^(ek|gk)_[a-z0-9]{6,64}$/';
 
