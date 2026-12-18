@@ -30,6 +30,11 @@ class Revslider_Bootstrap extends Zend_Application_Module_Bootstrap
             $attrs = is_array($attrs) ? $attrs : [];
             return Revslider_Embed::tag($attrs['key'] ?? ($attrs['id'] ?? ''));
         });
+        // A pasted SR Anywhere line in the page builder becomes the shortcode instead of being stripped
+        // (Tiger 1.86+; older cores simply don't have the hook).
+        if (method_exists('Tiger_Cms_Renderer', 'registerEmbed')) {
+            Tiger_Cms_Renderer::registerEmbed('revslider', Revslider_Embed::SRC_RULE, Revslider_Embed::SHORTCODE_RULE);
+        }
     }
 
     /**

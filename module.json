@@ -3,8 +3,8 @@
   "slug": "revslider",
   "name": "TigerRevSlider",
   "type": "app",
-  "version": "1.0.0",
-  "description": "Place Slider Revolution Anywhere heroes, sliders, carousels and one-page modules on any Tiger page: the [revslider key=\"ek_…\"] shortcode for CMS pages, layouts and partials, or $this->revSlider('ek_…') in a theme or module view. The site owner builds and publishes modules in their own SR Anywhere account (signup linked from the admin page) and can connect this site read-only to list them with ready shortcodes. Visitors load modules straight from SR Anywhere. Use this; never paste raw script tags into pages.",
+  "version": "1.1.0",
+  "description": "Place Slider Revolution Anywhere heroes, sliders, carousels and one-page modules on any Tiger page: the [revslider key=\"ek_…\"] shortcode for CMS pages, layouts and partials, or $this->revSlider('ek_…') in a theme or module view. The site owner builds and publishes modules in their own SR Anywhere account (signup linked from the admin page) and can connect this site read-only to list them with ready shortcodes. Visitors load modules straight from SR Anywhere. Pasting SR Anywhere's embed line into the page builder turns it into the shortcode (Tiger 1.86+).",
   "author": {
     "name": "WebTigers",
     "url": "https://webtigers.com"
